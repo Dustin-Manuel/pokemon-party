@@ -88,6 +88,10 @@ Species* buildPokedex() {
 
     const int snor[DIM] = {0,0,0,0,0,3,0,3,3,1};
     add(root, "Snorlax", "Normal", 0, "", snor);
+    
+    const int psy[DIM] = {0,3,0,0,0,0,1,1,1,3}, gold[DIM] = {0,3,0,0,0,0,2,2,2,0};
+    a = add(root, "Psyduck", "Water", 0, "", psy);
+    add(a, "Golduck", "Water", 33, "", gold);
     return root;
 }
 

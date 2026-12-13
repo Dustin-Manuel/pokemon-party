@@ -90,6 +90,8 @@ add(null,"Pidgey","Normal/Flying",0,"","0000322102");
 add("Pidgey","Pidgeotto","Normal/Flying",18,"","0000322210");
 add("Pidgeotto","Pidgeot","Normal/Flying",36,"","0000323210");
 add(null,"Snorlax","Normal",0,"","0000030331");
+add(null,"Psyduck","Water",0,"","0300001113");
+add("Psyduck","Golduck","Water",33,"","0300002220");
 
 // ---------- Doubly Linked List ----------
 const MAX = 6;
@@ -180,7 +182,7 @@ function search() {
 const btn = (label, aksi, cls = "") => `<button class="${cls}" onclick="${aksi}">${label}</button>`;
 const NOMOR = {Bulbasaur:1, Ivysaur:2, Venusaur:3, Charmander:4, Charmeleon:5, Charizard:6,
   Squirtle:7, Wartortle:8, Blastoise:9, Pidgey:16, Pidgeotto:17, Pidgeot:18, Pikachu:25,
-  Raichu:26, Eevee:133, Vaporeon:134, Jolteon:135, Flareon:136, Snorlax:143};
+  Raichu:26, Eevee:133, Vaporeon:134, Jolteon:135, Flareon:136, Snorlax:143, Psyduck:54, Golduck:55};
 const gambar = nama => `<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/${NOMOR[nama]}.png" alt="${nama}" width="96" height="96" style="image-rendering:pixelated">`;
 function kartu(x, tombol) {
   return `<div class="card">${gambar(x.s.nama)}<div class="row"><strong>${x.s.nama}</strong><code>${x.addr}</code></div>
@@ -215,7 +217,7 @@ function balik() { mundur = !mundur; render(); }
 function reset() {
   party = createList(); wild = createList(); nextId = 1;
   baru(party,"Charmander",15); baru(party,"Pikachu",12); baru(party,"Eevee",10);
-  ["Bulbasaur","Squirtle","Pidgey","Snorlax"].forEach((n,i) => baru(wild, n, [8,9,17,30][i]));
+  ["Bulbasaur","Squirtle","Pidgey","Snorlax","Psyduck"].forEach((n,i) => baru(wild, n, [8,9,17,30,20][i]));
   info("Tangkap Pokemon liar atau kelola party-mu."); render();
 }
 document.getElementById("tree").innerHTML = `<ul>${pohon(root.firstChild)}</ul>`;
