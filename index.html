@@ -178,8 +178,12 @@ function search() {
 
 // ---------- Tampilan ----------
 const btn = (label, aksi, cls = "") => `<button class="${cls}" onclick="${aksi}">${label}</button>`;
+const NOMOR = {Bulbasaur:1, Ivysaur:2, Venusaur:3, Charmander:4, Charmeleon:5, Charizard:6,
+  Squirtle:7, Wartortle:8, Blastoise:9, Pidgey:16, Pidgeotto:17, Pidgeot:18, Pikachu:25,
+  Raichu:26, Eevee:133, Vaporeon:134, Jolteon:135, Flareon:136, Snorlax:143};
+const gambar = nama => `<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/${NOMOR[nama]}.png" alt="${nama}" width="96" height="96" style="image-rendering:pixelated">`;
 function kartu(x, tombol) {
-  return `<div class="card"><div class="row"><strong>${x.s.nama}</strong><code>${x.addr}</code></div>
+  return `<div class="card">${gambar(x.s.nama)}<div class="row"><strong>${x.s.nama}</strong><code>${x.addr}</code></div>
   <p>ID ${x.id}, ${x.s.tipe}, Lv ${x.level}</p>
   <p>prev: ${x.prev ? x.prev.addr : "NULL"}, next: ${x.next ? x.next.addr : "NULL"}</p>${tombol}</div>`;
 }
