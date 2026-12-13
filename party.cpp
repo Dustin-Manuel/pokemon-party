@@ -27,7 +27,10 @@ void unlink(Party &p, Pokemon *x) {
 }
 
 bool addPokemon(Party &p, const string &nickname, int level, Species *species) {
-    if (p.size >= MAX_PARTY) return false;
+    if (p.size >= MAX_PARTY) {
+        cout << "Party sudah penuh!\n";
+        return false;
+    }
     Pokemon *x = new Pokemon{p.nextId++, level, nickname, species, nullptr, nullptr};
     insertAt(p, x, p.size + 1);
     return true;
@@ -62,7 +65,11 @@ bool swapPosition(Party &p, int id1, int id2) {
 
 bool releasePokemon(Party &p, int id) {
     Pokemon *x = findById(p, id);
-    if (x == nullptr || p.size <= 1) return false;
+    if (x == nullptr) return false;
+    if (p.size <= 1) {
+        cout << "Pokemon terakhir tidak bisa dilepas!\n";
+        return false;
+    }
     unlink(p, x);
     delete x;
     return true;
