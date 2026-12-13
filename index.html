@@ -5,223 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pokemon Party Management</title>
 <style>
-:root{--bg:#eef0f4;--panel:#fff;--card:#f7f8fa;--line:#b9c0cc;--text:#1b2030;--muted:#586072;--red:#c62f2a;--blue:#1765a8}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#151926;--panel:#1d2233;--card:#232a3e;--line:#454e68;--text:#eef0f6;--muted:#a9b0c4;--red:#ff6258;--blue:#7cc4ff}}
+:root{--bg:#eef0f4;--panel:#fff;--card:#f7f8fa;--line:#b9c0cc;--text:#1b2030;--red:#c62f2a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#151926;--panel:#1d2233;--card:#232a3e;--line:#454e68;--text:#eef0f6;--red:#ff6258}}
 *{box-sizing:border-box}
-body{margin:0;padding:24px;background:var(--bg);color:var(--text);font:15px/1.5 "Trebuchet MS",Verdana,sans-serif}
+body{margin:0;padding:24px;background:var(--bg);color:var(--text);font:15px/1.5 "Trebuchet MS",sans-serif}
 main{max-width:1200px;margin:auto;display:grid;gap:16px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
-header{border-top:5px solid var(--red);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-h1,h2{margin:0}h1{font-size:1.7rem}h2{font-size:1.15rem}
-p{margin:4px 0;color:var(--muted)}
+header{border-top:5px solid var(--red)}h1,h2,p{margin:0 0 6px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-top:10px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-code{color:var(--blue);border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:.85rem}
-button,input,select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 10px}
-button{cursor:pointer;margin:6px 4px 0 0}button:hover{border-color:var(--red)}
-:focus-visible{outline:2px solid var(--blue)}
-.danger{color:var(--red);border-color:var(--red)}
-input{flex:1;min-width:180px}
-.bar{height:16px;border:1px solid var(--line);margin-top:8px}.bar i{display:block;height:100%;background:var(--red)}
-.tree ul{margin:0;padding-left:18px;border-left:1px solid var(--line);list-style:none}
-.tree li{margin-top:4px}
+button,input,select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 10px;margin:4px 4px 0 0}
+button{cursor:pointer}pre{white-space:pre-wrap;margin:8px 0 0}ul{padding-left:18px}
 </style>
 </head>
 <body>
 <main>
-<header class="panel">
-  <div><h1>Pokemon Party Management</h1><p>Simulasi FireRed/LeafGreen dengan Doubly Linked List dan Tree</p></div>
-  <button onclick="reset()">Reset simulasi</button>
-</header>
-<section class="panel">
-  <div class="row"><h2>Kapasitas party</h2><strong id="cap"></strong></div>
-  <div class="bar"><i id="fill"></i></div>
-  <p id="msg" role="status"></p>
-</section>
-<section class="panel">
-  <h2>Pencarian semantik</h2>
-  <div class="row">
-    <input id="q" placeholder="Contoh: api yang cepat, tank air" oninput="search()" aria-label="Kata pencarian">
-    <select id="scope" onchange="search()" aria-label="Lingkup"><option value="party">Di party</option><option value="dex">Di Pokedex</option></select>
-  </div>
-  <div id="hasil"></div>
-</section>
+<header class="panel"><h1>Pokemon Party Management</h1>
+  <p>Logika C++ (WebAssembly): Doubly Linked List dan Tree</p>
+  <p id="status">Memuat C++...</p><button onclick="aksi('mulai')">Reset</button></header>
+<section class="panel"><h2>Pencarian semantik</h2>
+  <input id="q" placeholder="api yang cepat" oninput="cari()" aria-label="Kata pencarian">
+  <select id="scope" onchange="cari()" aria-label="Lingkup"><option value="0">Di party</option><option value="1">Di Pokedex</option></select>
+  <pre id="hasil"></pre></section>
 <div class="cols">
-  <section class="panel"><h2>Pokemon liar</h2><p>Doubly linked list</p>
-    <button id="arah" onclick="balik()"></button><div id="wild"></div></section>
-  <section class="panel"><h2>Party</h2><p>Doubly linked list, maksimal 6</p><div id="party"></div></section>
-  <section class="panel tree"><h2>Pohon evolusi</h2><p>General tree</p><div id="tree"></div></section>
+  <section class="panel"><h2>Pokemon liar</h2><button onclick="mundur=1-mundur;render()">Balik urutan</button><div id="wild"></div></section>
+  <section class="panel"><h2 id="judul">Party</h2><div id="party"></div></section>
+  <section class="panel"><h2>Pohon evolusi</h2><div id="tree"></div></section>
 </div>
 </main>
 <script>
-// ---------- Tree (first child - next sibling) ----------
-function species(nama, tipe, level, batu, fitur) {
-  return {nama, tipe, level, batu, fitur:[...fitur].map(Number), parent:null, firstChild:null, nextSibling:null};
-}
-function insertChild(parent, c) {
-  c.parent = parent;
-  if (!parent.firstChild) parent.firstChild = c;
-  else { let p = parent.firstChild; while (p.nextSibling) p = p.nextSibling; p.nextSibling = c; }
-  return c;
-}
-const root = species("Pokedex","-",0,"","0000000000");
-const dex = {};
-function add(induk, nama, tipe, level, batu, fitur) {
-  dex[nama] = insertChild(induk ? dex[induk] : root, species(nama, tipe, level, batu, fitur));
-}
-// bobot: api, air, tanaman, listrik, terbang, normal, cepat, kuat, tahan, imut
-add(null,"Bulbasaur","Grass/Poison",0,"","0030001122");
-add("Bulbasaur","Ivysaur","Grass/Poison",16,"","0030001221");
-add("Ivysaur","Venusaur","Grass/Poison",32,"","0030001230");
-add(null,"Charmander","Fire",0,"","3000002102");
-add("Charmander","Charmeleon","Fire",16,"","3000002210");
-add("Charmeleon","Charizard","Fire/Flying",36,"","3000203310");
-add(null,"Squirtle","Water",0,"","0300001122");
-add("Squirtle","Wartortle","Water",16,"","0300001221");
-add("Wartortle","Blastoise","Water",36,"","0300001230");
-add(null,"Pikachu","Electric",0,"","0003003103");
-add("Pikachu","Raichu","Electric",0,"Thunder","0003003211");
-add(null,"Eevee","Normal",0,"","0000032113");
-add("Eevee","Vaporeon","Water",0,"Water","0300001231");
-add("Eevee","Jolteon","Electric",0,"Thunder","0003003201");
-add("Eevee","Flareon","Fire",0,"Fire","3000001311");
-add(null,"Pidgey","Normal/Flying",0,"","0000322102");
-add("Pidgey","Pidgeotto","Normal/Flying",18,"","0000322210");
-add("Pidgeotto","Pidgeot","Normal/Flying",36,"","0000323210");
-add(null,"Snorlax","Normal",0,"","0000030331");
-add(null,"Psyduck","Water",0,"","0300001113");
-add("Psyduck","Golduck","Water",33,"","0300002220");
+// JavaScript hanya untuk tampilan. Semua data dan operasi ada di C++.
+const NOMOR = {Bulbasaur:1,Ivysaur:2,Venusaur:3,Charmander:4,Charmeleon:5,Charizard:6,Squirtle:7,Wartortle:8,Blastoise:9,
+  Pidgey:16,Pidgeotto:17,Pidgeot:18,Pikachu:25,Raichu:26,Psyduck:54,Golduck:55,Eevee:133,Vaporeon:134,Jolteon:135,Flareon:136,Snorlax:143};
+let mundur = 0, siap = false;
+const el = id => document.getElementById(id);
+const cpp = (fn, tipe, args = []) => Module.ccall(fn, tipe, args.map(a => typeof a === "string" ? "string" : "number"), args);
+const btn = (label, fn, args) => `<button onclick='aksi("${fn}",${JSON.stringify(args)})'>${label}</button>`;
 
-// ---------- Doubly Linked List ----------
-const MAX = 6;
-let party, wild, nextId, mundur = false;
-const createList = () => ({head:null, tail:null, size:0});
-function insertAt(L, x, pos) {           // pos mulai dari 1
-  let after = L.head;
-  for (let i = 1; i < pos && after; i++) after = after.next;
-  x.next = after;
-  x.prev = after ? after.prev : L.tail;
-  if (x.prev) x.prev.next = x; else L.head = x;
-  if (after) after.prev = x; else L.tail = x;
-  L.size++;
+function aksi(fn, args) { if (siap) { cpp(fn, null, args); render(); } }
+function cari() {
+  const q = el("q").value.trim();
+  if (siap) el("hasil").textContent = q ? cpp("cari", "string", [q, Number(el("scope").value)]) : "";
 }
-function unlink(L, x) {
-  if (x.prev) x.prev.next = x.next; else L.head = x.next;
-  if (x.next) x.next.prev = x.prev; else L.tail = x.prev;
-  x.prev = x.next = null;
-  L.size--;
-}
-function findById(L, id) { let x = L.head; while (x && x.id !== id) x = x.next; return x; }
-function posisi(L, x) { let n = 1; for (let q = L.head; q !== x; q = q.next) n++; return n; }
-function baru(L, nama, level) {
-  const id = nextId++;
-  insertAt(L, {id, level, s:dex[nama], addr:"0x" + (0x14000 + id * 0x70).toString(16), prev:null, next:null}, L.size + 1);
-}
-
-// ---------- Mekanik ----------
-const info = t => document.getElementById("msg").textContent = t;
-function pindah(dari, ke, id) { const x = findById(dari, id); unlink(dari, x); insertAt(ke, x, ke.size + 1); return x; }
-function tangkap(id) {
-  if (party.size >= MAX) return info("Party penuh. Lepas satu Pokemon dulu.");
-  info(pindah(wild, party, id).s.nama + " masuk ke party."); render();
-}
-function lepas(id) {
-  if (party.size <= 1) return info("Pokemon terakhir tidak bisa dilepas.");
-  info(pindah(party, wild, id).s.nama + " dilepas."); render();
-}
-function geser(id, d) {
-  const x = findById(party, id), p = posisi(party, x) + d;
-  if (p < 1 || p > party.size) return;
-  unlink(party, x); insertAt(party, x, p); render();
-}
-function levelUp(id) {
-  const x = findById(party, id);
-  if (x.level < 100) x.level++;
-  info(x.s.nama + " sekarang level " + x.level + "."); render();
-}
-function evolve(id, nama) {
-  const x = findById(party, id);
-  info(x.s.nama + " berevolusi menjadi " + nama + "."); x.s = dex[nama]; render();
-}
-
-// ---------- Semantic search ----------
-const KATA = ["api panas bakar membakar fire","air laut berenang basah water","tanaman daun rumput bunga grass",
-  "listrik petir setrum electric","terbang burung sayap langit udara","normal biasa","cepat gesit lincah kencang",
-  "kuat penyerang menyerang ganas sangar","tahan tank tebal bertahan pelindung","imut lucu kecil menggemaskan"].map(k => k.split(" "));
-function vektor(q) {
-  const kata = q.toLowerCase().split(/[^a-z]+/);
-  return KATA.map(sinonim => kata.some(k => sinonim.includes(k)) ? 3 : 0);
-}
-function cosine(a, b) {
-  let dot = 0, na = 0, nb = 0;
-  for (let i = 0; i < a.length; i++) { dot += a[i]*b[i]; na += a[i]*a[i]; nb += b[i]*b[i]; }
-  return na && nb ? dot / Math.sqrt(na * nb) : 0;
-}
-function search() {
-  const q = document.getElementById("q").value.trim().toLowerCase(), v = vektor(q), hasil = [];
-  const nilai = (s, label) => {
-    const skor = s.nama.toLowerCase() === q ? 1 : cosine(v, s.fitur);
-    if (skor < 0.25) return;
-    let i = hasil.length;                 // insertion sort manual
-    while (i > 0 && hasil[i-1].skor < skor) { hasil[i] = hasil[i-1]; i--; }
-    hasil[i] = {skor, label};
-  };
-  if (document.getElementById("scope").value === "party") {
-    for (let x = party.head; x; x = x.next) nilai(x.s, `${x.s.nama} (ID ${x.id}, Lv ${x.level})`);
-  } else {
-    const telusuri = s => { if (!s) return; if (s.parent) nilai(s, s.nama + " (" + s.tipe + ")"); telusuri(s.firstChild); telusuri(s.nextSibling); };
-    telusuri(root);
-  }
-  let html = "";
-  for (let i = 0; i < hasil.length && i < 5; i++) html += `<p>${Math.round(hasil[i].skor*100)}% ${hasil[i].label}</p>`;
-  document.getElementById("hasil").innerHTML = q ? html || "<p>Tidak ada yang cocok. Coba kata seperti api, air, cepat, atau imut.</p>" : "";
-}
-
-// ---------- Tampilan ----------
-const btn = (label, aksi, cls = "") => `<button class="${cls}" onclick="${aksi}">${label}</button>`;
-const NOMOR = {Bulbasaur:1, Ivysaur:2, Venusaur:3, Charmander:4, Charmeleon:5, Charizard:6,
-  Squirtle:7, Wartortle:8, Blastoise:9, Pidgey:16, Pidgeotto:17, Pidgeot:18, Pikachu:25,
-  Raichu:26, Eevee:133, Vaporeon:134, Jolteon:135, Flareon:136, Snorlax:143, Psyduck:54, Golduck:55};
-const gambar = nama => `<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/${NOMOR[nama]}.png" alt="${nama}" width="96" height="96" style="image-rendering:pixelated">`;
 function kartu(x, tombol) {
-  return `<div class="card">${gambar(x.s.nama)}<div class="row"><strong>${x.s.nama}</strong><code>${x.addr}</code></div>
-  <p>ID ${x.id}, ${x.s.tipe}, Lv ${x.level}</p>
-  <p>prev: ${x.prev ? x.prev.addr : "NULL"}, next: ${x.next ? x.next.addr : "NULL"}</p>${tombol}</div>`;
-}
-function tombolParty(x) {
-  let t = btn("Naik", `geser(${x.id},-1)`) + btn("Turun", `geser(${x.id},1)`) + btn("Level up", `levelUp(${x.id})`);
-  for (let c = x.s.firstChild; c; c = c.nextSibling) {
-    if (c.batu) t += btn(`${c.batu} Stone`, `evolve(${x.id},'${c.nama}')`);
-    else if (x.level >= c.level) t += btn("Evolusi ke " + c.nama, `evolve(${x.id},'${c.nama}')`);
-  }
-  return t + btn("Lepas", `lepas(${x.id})`, "danger");
-}
-function pohon(s) {
-  if (!s) return "";
-  const syarat = s.level ? ` (Lv ${s.level})` : s.batu ? ` (${s.batu} Stone)` : "";
-  return `<li>${s.nama}${syarat}${s.firstChild ? `<ul>${pohon(s.firstChild)}</ul>` : ""}</li>` + pohon(s.nextSibling);
+  return `<div class="card"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/${NOMOR[x.nama]}.png" alt="${x.nama}" width="96" height="96" style="image-rendering:pixelated">
+  <p><strong>${x.nama}</strong> (ID ${x.id}, Lv ${x.level})<br>${x.tipe}<br><code>${x.addr}</code><br>prev: ${x.prev}, next: ${x.next}</p>${tombol}</div>`;
 }
 function render() {
-  let p = "", w = "";
-  for (let x = party.head; x; x = x.next) p += kartu(x, tombolParty(x));
-  for (let x = mundur ? wild.tail : wild.head; x; x = mundur ? x.prev : x.next) w += kartu(x, btn("Tangkap", `tangkap(${x.id})`));
-  document.getElementById("party").innerHTML = p;
-  document.getElementById("wild").innerHTML = w || "<p>Tidak ada Pokemon liar.</p>";
-  document.getElementById("arah").textContent = mundur ? "Urutan: tail ke head" : "Urutan: head ke tail";
-  document.getElementById("cap").textContent = party.size + " / " + MAX;
-  document.getElementById("fill").style.width = party.size / MAX * 100 + "%";
-  search();
+  const d = JSON.parse(cpp("data", "string", [mundur]));
+  el("judul").textContent = `Party ${d.party.length}/6`;
+  el("wild").innerHTML = d.wild.map(x => kartu(x, btn("Tangkap", "tangkap", [x.id]))).join("");
+  el("party").innerHTML = d.party.map(x => kartu(x,
+    btn("Naik", "geser", [x.id, -1]) + btn("Turun", "geser", [x.id, 1]) + btn("Level up", "levelUp", [x.id]) +
+    x.evolusi.map(e => btn(e.batu ? e.batu + " Stone" : "Evolusi ke " + e.nama, "evolusi", [x.id, e.nama])).join("") +
+    btn("Lepas", "lepas", [x.id]))).join("");
+  cari();
 }
-function balik() { mundur = !mundur; render(); }
-function reset() {
-  party = createList(); wild = createList(); nextId = 1;
-  baru(party,"Charmander",15); baru(party,"Pikachu",12); baru(party,"Eevee",10);
-  ["Bulbasaur","Squirtle","Pidgey","Snorlax","Psyduck"].forEach((n,i) => baru(wild, n, [8,9,17,30,20][i]));
-  info("Tangkap Pokemon liar atau kelola party-mu."); render();
-}
-document.getElementById("tree").innerHTML = `<ul>${pohon(root.firstChild)}</ul>`;
-reset();
+var Module = {
+  onRuntimeInitialized() {
+    siap = true;
+    cpp("mulai", null);
+    el("tree").innerHTML = cpp("tree", "string");
+    el("status").textContent = "C++ siap.";
+    render();
+  }
+};
 </script>
+<script src="wasm/cpp.js"></script>
 </body>
 </html>
