@@ -20,9 +20,13 @@ button{cursor:pointer}pre{white-space:pre-wrap;margin:8px 0 0}ul{padding-left:18
 </head>
 <body>
 <main>
-<header class="panel"><h1>Pokemon Party Management</h1>
-  <p>Logika C++ (WebAssembly): Doubly Linked List dan Tree</p>
-  <p id="status">Memuat C++...</p><button onclick="aksi('mulai')">Reset</button></header>
+<header class="panel">
+  <h1>Pokemon Party Manager</h1>
+  <p>Tangkap, latih, dan evolusikan tim terbaikmu. Terinspirasi dari Pokemon FireRed/LeafGreen.</p>
+  <p><small>Ditenagai C++ (WebAssembly) · Doubly Linked List &amp; Tree</small></p>
+  <p id="status">Menyiapkan permainan...</p>
+  <button onclick="aksi('mulai')">Mulai ulang</button>
+</header>
 <section class="panel"><h2>Pencarian semantik</h2>
   <input id="q" placeholder="api yang cepat" oninput="cari()" aria-label="Kata pencarian">
   <select id="scope" onchange="cari()" aria-label="Lingkup"><option value="0">Di party</option><option value="1">Di Pokedex</option></select>
