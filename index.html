@@ -50,13 +50,20 @@ const el = id => document.getElementById(id);
 const cpp = (fn, tipe, args = []) => Module.ccall(fn, tipe, args.map(a => typeof a === "string" ? "string" : "number"), args);
 const btn = (label, fn, args) => `<button onclick='aksi("${fn}",${JSON.stringify(args)})'>${label}</button>`;
 
-function aksi(fn, args) { if (siap) { cpp(fn, null, args); render(); } }
+function aksi(fn, args) {
+  if (!siap) return;
+  const d = JSON.parse(cpp("data", "string", [mundur]));
+  if (fn === "tangkap" && d.party.length >= 6) return alert("Party sudah penuh! Maksimal 6 Pokemon.");
+  if (fn === "lepas" && d.party.length <= 1) return alert("Pokemon terakhir tidak bisa dilepas!");
+  cpp(fn, null, args);
+  render();
+}
 function cari() {
   const q = el("q").value.trim();
   if (siap) el("hasil").textContent = q ? cpp("cari", "string", [q, Number(el("scope").value)]) : "";
 }
 function kartu(x, tombol) {
-  return `<div class="card"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/${NOMOR[x.nama]}.png" alt="${x.nama}" width="96" height="96" style="image-rendering:pixelated">
+  return `<div class="card"><img src="https://githubusercontent.com{NOMOR[x.nama]}.png" alt="${x.nama}" width="96" height="96" style="image-rendering:pixelated">
   <p><strong>${x.nama}</strong> (ID ${x.id}, Lv ${x.level})<br>${x.tipe}<br><code>${x.addr}</code><br>prev: ${x.prev}, next: ${x.next}</p>${tombol}</div>`;
 }
 function render() {
