@@ -58,13 +58,13 @@ function aksi(fn, args) {
   cpp(fn, null, args);
   render();
 }
+
 function cari() {
   const q = el("q").value.trim();
   if (siap) el("hasil").textContent = q ? cpp("cari", "string", [q, Number(el("scope").value)]) : "";
 }
 function kartu(x, tombol) {
-  const imgUrl = ["https:/", "https://githubusercontent.com", "PokeAPI", "sprites", "master", "sprites", "pokemon", "versions", "generation-iii", "firered-leafgreen", NOMOR[x.nama] + ".png"].join("/");
-  return `<div class="card"><img src="${imgUrl}" alt="${x.nama}" width="96" height="96" style="image-rendering:pixelated">
+  return `<div class="card"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/${NOMOR[x.nama]}.png" alt="${x.nama}" width="96" height="96" style="image-rendering:pixelated">
   <p><strong>${x.nama}</strong> (ID ${x.id}, Lv ${x.level})<br>${x.tipe}<br><code>${x.addr}</code><br>prev: ${x.prev}, next: ${x.next}</p>${tombol}</div>`;
 }
 function render() {
